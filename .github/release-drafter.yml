@@ -3,55 +3,58 @@ tag-template: "v$RESOLVED_VERSION"
 
 categories:
   - title: "🦈 Breaking Changes"
-    label: "breaking"
+    when:
+      label: "breaking"
   - title: "🚀 Features"
-    label: "feature"
+    when:
+      label: "feature"
   - title: "🐛 Bug Fixes"
-    label: "bugfix"
+    when:
+      label: "bugfix"
   - title: "🧰 Maintenance"
-    label: "chore"
+    when:
+      label: "chore"
 
-change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
-change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      labels: [ "major", "breaking" ]
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      labels: [ "minor", "feature" ]
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      labels: [ "patch", "chore", "bugfix" ]
+  - type: "version-resolver"
+    semver-increment: "patch"
 
-autolabeler: # https://github.com/marketplace/actions/release-drafter#autolabeler
-  - label: "breaking"
+  - type: "pre-exclude"
+    when:
+      labels: [ "files-sync", "post release update" ]
+
+change-template: "- $CHANGE_TITLE $CHANGE_AUTHORS ($CHANGE_REFERENCE)"
+change-title-escapes: '\<*_&'
+
+autolabeler:
+  - labels: [ "breaking" ]
     branch:
       - '/breaking\/.+/'
       - '/feat!\/.+/'
       - '/feature!\/.+/'
-  - label: "feature"
+  - labels: [ "feature" ]
     branch:
       - '/feature\/.+/'
       - '/feat\/.+/'
-  - label: "bugfix"
+  - labels: [ "bugfix" ]
     branch:
       - '/fix\/.+/'
       - '/bugfix\/.+/'
-  - label: "chore"
+  - labels: [ "chore" ]
     branch:
       - '/chore\/.+/'
       - '/renovate\/.+/'
-
-version-resolver:
-  major:
-    labels:
-      - "major"
-      - "breaking"
-  minor:
-    labels:
-      - "minor"
-      - "feature"
-  patch:
-    labels:
-      - "patch"
-      - "chore"
-      - "bugfix"
-  default: patch
-
-exclude-labels:
-  - "files-sync"
-  - "post release update"
 
 template: |
   ## Changes
